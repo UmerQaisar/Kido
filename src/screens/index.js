@@ -7,4 +7,10 @@ export { default as CompletionScreen } from './CompletionScreen';
 export { default as NotebookScreen } from './NotebookScreen';
 
 // Prophet Stories screens
-export { ProphetsListScreen, ProphetJourneyScreen } from './prophets';
+export {
+  ProphetsListScreen,
+  ProphetJourneyScreen,
+  LevelIntroScreen,
+  LevelCompleteScreen,
+  GameScreen,
+} from './prophets';
