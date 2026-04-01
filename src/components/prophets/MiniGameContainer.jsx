@@ -211,6 +211,7 @@ function MiniGameContainer({
   hideHeader = false,
   hideProgress = false,
   backgroundColor = 'bg-gradient-to-b from-sky-100 to-white',
+  showCompletionOverlay = true, // Set to false for games with their own completion UI
 }) {
   const navigate = useNavigate();
   const [isPaused, setIsPaused] = useState(false);
@@ -220,8 +221,15 @@ function MiniGameContainer({
 
   // Handle game completion
   const handleGameComplete = (stars = 3) => {
-    setEarnedStars(stars);
-    setIsComplete(true);
+    if (showCompletionOverlay) {
+      setEarnedStars(stars);
+      setIsComplete(true);
+    } else {
+      // Directly call onComplete for games with their own completion UI
+      if (onComplete) {
+        onComplete(stars);
+      }
+    }
   };
 
   // Handle continue after completion
