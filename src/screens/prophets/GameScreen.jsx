@@ -5,7 +5,7 @@ import { ArrowLeft, Construction } from 'lucide-react';
 import { getLevel, getGame } from '../../data/prophets';
 import { useProphetsStore } from '../../store/prophetsStore';
 import MiniGameContainer from '../../components/prophets/MiniGameContainer';
-import { QuizGame, StoryChoiceGame, SequenceGame, MemoryGame, HiddenObjectGame, SortingGame } from '../../components/prophets/games';
+import { QuizGame, StoryChoiceGame, SequenceGame, MemoryGame, HiddenObjectGame, SortingGame, TapCollectGame } from '../../components/prophets/games';
 
 /**
  * GameScreen
@@ -54,12 +54,9 @@ function loadGameComponent(gameType) {
     memory: MemoryGame,
     hidden: HiddenObjectGame,
     sort: SortingGame,
+    action: TapCollectGame,
     // Future implementations:
-    // hidden: HiddenObjectGame,
-    // puzzle: SortingGame,
-    // action: TapCollectGame,
     // build: BuilderGame,
-    // sort: SortingGame,
     // runner: RunnerGame,
     // maze: MazeGame,
     // color: ColoringGame,
@@ -150,7 +147,7 @@ function GameScreen() {
   };
 
   // Games that have their own completion UI don't need MiniGameContainer's overlay
-  const hasOwnCompletionUI = ['quiz', 'choice', 'sequence', 'memory', 'hidden', 'sort'].includes(game.type);
+  const hasOwnCompletionUI = ['quiz', 'choice', 'sequence', 'memory', 'hidden', 'sort', 'action'].includes(game.type);
 
   return (
     <MiniGameContainer
@@ -196,6 +193,11 @@ function GameScreen() {
           />
         ) : game.type === 'sort' ? (
           <SortingGame
+            config={game.gameConfig}
+            onComplete={handleGameComplete}
+          />
+        ) : game.type === 'action' ? (
+          <TapCollectGame
             config={game.gameConfig}
             onComplete={handleGameComplete}
           />
