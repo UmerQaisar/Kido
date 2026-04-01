@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prophets Quest — Nuh ﷺ Level Design</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f8f7f4;color:#1a1a1a;padding:16px;font-size:14px}
+  h1{font-size:20px;font-weight:600;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#666;margin-bottom:20px}
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+  .stat{background:#fff;border:0.5px solid #e0ddd6;border-radius:10px;padding:12px;text-align:center}
+  .stat-val{font-size:22px;font-weight:600;color:#1a1a1a}
+  .stat-label{font-size:11px;color:#888;margin-top:2px}
+  .act-label{font-size:11px;font-weight:600;letter-spacing:.06em;color:#888;margin:20px 0 8px;text-transform:uppercase}
+  .level-card{background:#fff;border:0.5px solid #e0ddd6;border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+  .level-card:hover{border-color:#aaa}
+  .level-card.open{border-color:#7F77DD}
+  .level-header{display:flex;align-items:flex-start;gap:12px;padding:13px 16px}
+  .lnum{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+  .lnum.act1{background:#E1F5EE;color:#085041}
+  .lnum.act2{background:#FAEEDA;color:#633806}
+  .lnum.act3{background:#E6F1FB;color:#0C447C}
+  .lnum.act4{background:#EEEDFE;color:#3C3489}
+  .lnum.act5{background:#EAF3DE;color:#27500A}
+  .ltitle-wrap{flex:1}
+  .ltitle{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:2px}
+  .lstory{font-size:12px;color:#666;line-height:1.5}
+  .lchevron{color:#aaa;font-size:18px;flex-shrink:0;margin-top:4px;transition:transform .2s}
+  .level-card.open .lchevron{transform:rotate(90deg)}
+  .level-body{display:none;border-top:0.5px solid #f0ede6;padding:0 16px 16px}
+  .level-card.open .level-body{display:block}
+  .game-block{background:#f8f7f4;border-radius:10px;padding:12px 14px;margin-top:12px}
+  .game-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .game-badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;flex-shrink:0}
+  .game-title{font-size:13px;font-weight:600;color:#1a1a1a}
+  .game-desc{font-size:12px;color:#555;line-height:1.6;margin-bottom:8px}
+  .react-box{background:#1e1e2e;border-radius:8px;padding:12px 14px;margin-top:8px}
+  .react-label{font-size:10px;font-weight:600;letter-spacing:.05em;color:#7F77DD;margin-bottom:6px}
+  .react-code{font-size:11px;color:#cdd6f4;font-family:monospace;line-height:1.7;white-space:pre-wrap}
+  .learn-box{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 12px;background:#E1F5EE;border-radius:8px;border-left:3px solid #1D9E75}
+  .learn-label{font-size:10px;font-weight:600;color:#085041;flex-shrink:0;margin-top:1px}
+  .learn-text{font-size:12px;color:#0F6E56;line-height:1.5}
+  .games-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .mini-pill{font-size:11px;padding:3px 9px;border-radius:20px;border:0.5px solid #e0ddd6;color:#555;background:#fff}
+
+  .gb-puzzle{background:#EAF3DE} .gb-puzzle .game-badge{background:#C0DD97;color:#27500A}
+  .gb-choice{background:#EEEDFE} .gb-choice .game-badge{background:#CECBF6;color:#3C3489}
+  .gb-action{background:#FAECE7} .gb-action .game-badge{background:#F5C4B3;color:#712B13}
+  .gb-memory{background:#FAEEDA} .gb-memory .game-badge{background:#FAC775;color:#633806}
+  .gb-build{background:#E6F1FB} .gb-build .game-badge{background:#B5D4F4;color:#0C447C}
+  .gb-runner{background:#FBEAF0} .gb-runner .game-badge{background:#F4C0D1;color:#72243E}
+  .gb-quiz{background:#f0ede6} .gb-quiz .game-badge{background:#D3D1C7;color:#444441}
+  .gb-hidden{background:#EAF3DE} .gb-hidden .game-badge{background:#97C459;color:#173404}
+  .gb-sort{background:#E6F1FB} .gb-sort .game-badge{background:#85B7EB;color:#042C53}
+  .gb-sequence{background:#EEEDFE} .gb-sequence .game-badge{background:#AFA9EC;color:#26215C}
+  .gb-maze{background:#FAECE7} .gb-maze .game-badge{background:#F0997B;color:#4A1B0C}
+  .gb-color{background:#FBEAF0} .gb-color .game-badge{background:#ED93B1;color:#4B1528}
+
+  .level-games-summary{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .acts-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .act-btn{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid #e0ddd6;background:#fff;cursor:pointer;color:#555;transition:all .15s}
+  .act-btn.active{background:#7F77DD;color:#fff;border-color:#534AB7}
+</style>
+</head>
+<body>
+
+<h1>Prophets Quest — Nuh ﷺ</h1>
+<p class="subtitle">11 levels · 5 acts · 23 mini-games · Complete story from call to new beginning</p>
+
+<div class="overview">
+  <div class="stat"><div class="stat-val">11</div><div class="stat-label">Levels</div></div>
+  <div class="stat"><div class="stat-val">5</div><div class="stat-label">Story acts</div></div>
+  <div class="stat"><div class="stat-val">23</div><div class="stat-label">Mini-games</div></div>
+  <div class="stat"><div class="stat-val">~45m</div><div class="stat-label">Play time</div></div>
+</div>
+
+<div class="acts-nav">
+  <button class="act-btn active" onclick="filterAct('all')">All levels</button>
+  <button class="act-btn" onclick="filterAct('act1')">Act 1 — The Call</button>
+  <button class="act-btn" onclick="filterAct('act2')">Act 2 — The Preaching</button>
+  <button class="act-btn" onclick="filterAct('act3')">Act 3 — The Ark</button>
+  <button class="act-btn" onclick="filterAct('act4')">Act 4 — The Flood</button>
+  <button class="act-btn" onclick="filterAct('act5')">Act 5 — New Beginning</button>
+</div>
+
+<div id="levels-container"></div>
+
+<script>
+const levels = [
+  {
+    id: 1, act: 'act1', actLabel: 'ACT 1 — THE CALL',
+    title: 'Who is Nuh ﷺ?',
+    story: 'Introduce Nuh ﷺ to the child — who he was, his people, and the world he lived in.',
+    games: [
+      {
+        type: 'choice', label: 'Story Choice', title: 'Meet Nuh ﷺ',
+        desc: 'An illustrated narrated scene introduces Nuh ﷺ. After each panel, the child taps to continue. The narrator asks: "What kind of person do you think Allah chooses as a prophet?" Three options — the child picks one and sees a gentle reflection connecting their answer to the truth.',
+        react: `// Narrated panel component
+const panels = [
+  { text: "Long ago, in a land far from yours, lived a man named Nuh ﷺ...", bg: "dawn" },
+  { text: "His people had forgotten Allah and worshipped idols of stone...", bg: "village" },
+  { text: "Allah chose Nuh ﷺ to deliver a message. But why him?", bg: "sky" }
+];
+
+// StoryPanel.jsx
+const [panelIdx, setPanelIdx] = useState(0);
+const advance = () => {
+  if (panelIdx < panels.length - 1) setPanelIdx(p => p + 1);
+  else setShowChoice(true); // trigger choice screen
+};`,
+        learn: 'Prophets are chosen by Allah — they are patient, honest people who carry a message even when it is hard.'
+      },
+      {
+        type: 'quiz', label: 'Quiz', title: 'Who was Nuh ﷺ?',
+        desc: '3 simple true/false questions to check the child absorbed the intro. Correct answers unlock a portrait card of Nuh ﷺ added to their collection.',
+        react: `// QuizCard.jsx
+const questions = [
+  { q: "Nuh ﷺ was a prophet of Allah", answer: true },
+  { q: "His people already believed in Allah", answer: false },
+  { q: "Nuh ﷺ was chosen because of his patience", answer: true }
+];
+// Render: question text + TRUE / FALSE buttons
+// On answer: show result + brief explanation
+// Track score in useState, show portrait unlock at end`,
+        learn: 'Foundation — knowing who Nuh ﷺ was before the story begins.'
+      }
+    ]
+  },
+  {
+    id: 2, act: 'act1', actLabel: null,
+    title: 'Allah\'s Command',
+    story: 'Allah reveals to Nuh ﷺ that he must call his people back to worshipping Him alone.',
+    games: [
+      {
+        type: 'sequence', label: 'Sequence Game', title: 'Arrange the command',
+        desc: 'Five illustrated cards are shown in shuffled order — the child drags them into the correct sequence of events: Allah speaks → Nuh listens → Nuh understands the mission → Nuh accepts → Nuh begins. A progress line fills as they place each card correctly.',
+        react: `// SequenceGame.jsx
+const events = [
+  { id: 1, text: "Allah speaks to Nuh ﷺ", img: "divine-light" },
+  { id: 2, text: "Nuh ﷺ listens carefully", img: "nuh-listening" },
+  { id: 3, text: "He understands his mission", img: "nuh-thinking" },
+  { id: 4, text: "He accepts with full trust", img: "nuh-bows" },
+  { id: 5, text: "He prepares to call his people", img: "nuh-stands" }
+];
+// Drag-and-drop using @dnd-kit/core
+// Slots numbered 1-5, cards shuffled
+// On drop: check correctness, animate into place
+// All 5 correct → celebration + unlock next level`,
+        learn: 'Obedience to Allah — Nuh ﷺ accepted the mission immediately, with full trust.'
+      }
+    ]
+  },
+  {
+    id: 3, act: 'act2', actLabel: 'ACT 2 — THE PREACHING',
+    title: 'Calling the People',
+    story: 'Nuh ﷺ begins his da\'wah — calling his people to worship Allah. He calls day and night, in public and in secret, for 950 years.',
+    games: [
+      {
+        type: 'choice', label: 'Story Choice', title: 'How do you call them?',
+        desc: 'The child plays as Nuh\'s helper. Three villagers appear one at a time — a merchant, a chief, an old man. For each, the child picks how to approach them: publicly, privately, or gently. Each approach shows a different reaction. No wrong answer — but gentle, persistent calls work best. This teaches the actual da\'wah methods Nuh ﷺ used (mentioned in the Quran, Surah Nuh 71:5-9).',
+        react: `// DawahGame.jsx
+const villagers = [
+  { name: "The Merchant", approaches: ["Publicly in the market", "Privately at his stall", "Through a friend"] },
+  { name: "The Village Chief", approaches: ["Directly and boldly", "With a gift first", "Ask for a meeting"] },
+  { name: "The Elder", approaches: ["Quietly at evening", "In the mosque", "Through his grandchildren"] }
+];
+// For each villager: show character illustration
+// Present 3 choice buttons
+// Show animated consequence (reaction)
+// After all 3: reflection screen with Quranic method`,
+        learn: 'Nuh ﷺ called his people in every way he could — publicly, privately, gently. Da\'wah requires creativity and patience.'
+      },
+      {
+        type: 'hidden', label: 'Hidden Object', title: 'Find the believers',
+        desc: 'A busy illustrated village scene. Among 20+ people going about their day, a small number have their hearts open — they\'re shown with a subtle warm glow. The child must find all the believers who responded to Nuh\'s message. Teaches: in 950 years, only a few believed — but those few mattered completely.',
+        react: `// HiddenObject.jsx
+// Large illustrated scene (SVG or Canvas)
+// Believers placed at: [120,340], [450,180], [280,520]...
+// Each has a hitbox (circle radius ~30px)
+// On tap in hitbox: believer "lights up", counter increments
+// Fog-of-war effect fades as believers found
+// Final reveal: "Only a few believed, but Allah honoured every one"`,
+        learn: 'Even when the response is small, every sincere heart matters to Allah.'
+      }
+    ]
+  },
+  {
+    id: 4, act: 'act2', actLabel: null,
+    title: 'The Mockery',
+    story: 'The people mock Nuh ﷺ, laugh at him, and tell him he is crazy. They put their fingers in their ears so they cannot hear. Nuh ﷺ responds only with patience.',
+    games: [
+      {
+        type: 'choice', label: 'Story Choice', title: 'How does Nuh ﷺ respond?',
+        desc: 'Four "mockery events" play out — illustrated scenes where villagers insult Nuh ﷺ. After each, the child picks Nuh\'s response: get angry / stay silent / keep calling / make du\'a. Each choice shows its consequence in the story. The correct path — patience and du\'a — gives Nuh a "Sabr Star" that fills a meter. Full meter = level complete.',
+        react: `// MockeryGame.jsx
+const [sabrStars, setSabrStars] = useState(0);
+const CORRECT_RESPONSES = ["keep calling", "make du'a", "stay patient", "make du'a"];
+
+// Each round:
+// 1. Show mockery scene (animated illustration)
+// 2. Present 4 response choices
+// 3. On select: show consequence animation
+// 4. Correct → +1 sabrStar, green flash
+// 5. Wrong → show what happened, gentle note, no penalty
+// SabrMeter component: 4 stars, fills progressively`,
+        learn: 'Sabr (patience) is not passive — Nuh ﷺ chose patience every single time, for 950 years.'
+      }
+    ]
+  },
+  {
+    id: 5, act: 'act3', actLabel: 'ACT 3 — BUILDING THE ARK',
+    title: 'Allah\'s Blueprint',
+    story: 'After centuries of calling, Allah tells Nuh ﷺ: build a great ship. The people mock him even more — why build a ship in the middle of dry land?',
+    games: [
+      {
+        type: 'puzzle', label: 'Logic Puzzle', title: 'What does an Ark need?',
+        desc: 'A drag-and-drop sorting game. 12 items appear: some are Ark materials (planks, nails, tar, rope, tools), some are wrong items (gold coins, weapons, fine cloth). The child sorts them into two baskets: "Needed for the Ark" vs "Leave behind." Each correct sort shows a brief fact about how the Ark was built.',
+        react: `// SortingGame.jsx
+const items = [
+  { name: "Strong wooden planks", correct: true, fact: "Allah told Nuh to use gopher wood" },
+  { name: "Iron nails", correct: true, fact: "To hold the planks firmly together" },
+  { name: "Tar (pitch)", correct: true, fact: "To seal the Ark and make it waterproof" },
+  { name: "Rope", correct: true, fact: "To tie animals and cargo securely" },
+  { name: "Gold coins", correct: false },
+  { name: "Silk robes", correct: false },
+  // ... more items
+];
+// Two drop zones side by side
+// Drag item → drop in zone → check correctness
+// Correct: green flash + fact card popup
+// Wrong: item bounces back with gentle note`,
+        learn: 'Allah gave Nuh ﷺ the knowledge of how to build — following the plan is an act of trust.'
+      },
+      {
+        type: 'action', label: 'Collect Items', title: 'Gather the wood!',
+        desc: 'A timed collection game. Logs, planks, and tools float down the screen (like falling items). The child taps to collect only the correct Ark materials before they disappear. Wrong items (trash, random objects) must be avoided — collecting them wastes time. A progress bar fills as the right materials accumulate.',
+        react: `// CollectGame.jsx
+// Items fall from top at varying speeds
+// SpawnItem: random x-position, y starts at -50
+// useEffect interval: spawn new item every 800ms
+// Items: { type, isCorrect, speed, x }
+// On tap item: if correct → +1 score, green pop
+//              if wrong → -2 seconds off timer
+// useAnimationFrame for smooth falling
+// Win condition: collect 20 correct items before time runs out`,
+        learn: 'Preparation and effort — Nuh ﷺ worked hard to gather everything needed.'
+      }
+    ]
+  },
+  {
+    id: 6, act: 'act3', actLabel: null,
+    title: 'Constructing the Ark',
+    story: 'Nuh ﷺ and the believers build the Ark, plank by plank. The people pass by and laugh. He keeps building.',
+    games: [
+      {
+        type: 'build', label: 'Drag & Drop Builder', title: 'Build the Ark',
+        desc: 'The main building level — the centrepiece of Act 3. An outline of the Ark is shown on screen. 15 pre-cut Ark pieces (hull sections, deck, mast, cabin, ramp) are in a panel on the side. The child drags each piece into its correct slot on the outline. Each placed piece snaps in with a satisfying sound and the Ark grows visibly. Mockery speech bubbles appear occasionally from passing villagers — the child taps to dismiss them (teaching: ignore the noise, keep building).',
+        react: `// ArkBuilder.jsx
+const ARK_SLOTS = [
+  { id: 'keel', label: 'Keel', x: 80, y: 280, w: 400, h: 20 },
+  { id: 'hull-left', label: 'Left hull', x: 80, y: 180, w: 30, h: 100 },
+  { id: 'hull-right', label: 'Right hull', x: 450, y: 180, w: 30, h: 100 },
+  { id: 'deck', label: 'Main deck', x: 100, y: 160, w: 360, h: 25 },
+  { id: 'cabin', label: 'Cabin', x: 180, y: 80, w: 200, h: 80 },
+  // ... more slots
+];
+// useRef for drag position
+// On dragEnd: check if dropped near correct slot (within 40px)
+// Snap animation: piece animates to exact slot position
+// After 8 pieces: mockery bubble appears → child taps X to dismiss
+// After all pieces: Ark glows, celebration animation`,
+        learn: 'Every single plank mattered. Nuh ﷺ built with his hands and his trust in Allah.'
+      },
+      {
+        type: 'puzzle', label: 'Shape Fitting', title: 'Fit the Ark parts',
+        desc: 'A simpler version for younger kids — 6 Ark part shapes that must be fitted together like a tangram. Rotatable pieces (tap to rotate). Visual ghost shows where each piece belongs. Great for 5-7 year olds as an alternative to the full builder.',
+        react: `// ShapeFit.jsx — simplified for younger kids
+// 6 geometric pieces that together form the Ark silhouette
+// Each piece: draggable div with border-radius styling
+// Ghost outline shown on canvas
+// On release within 35px of target: snap + lock
+// Rotation: tap piece → rotate 90° 
+// Completion: pieces glow gold, Ark appears complete`,
+        learn: 'Every part of the Ark had a purpose — nothing was wasted in Allah\'s plan.'
+      }
+    ]
+  },
+  {
+    id: 7, act: 'act3', actLabel: null,
+    title: 'Gathering the Animals',
+    story: 'Allah commands Nuh ﷺ to take a pair — male and female — of every kind of animal. The Ark must be a sanctuary for all of creation.',
+    games: [
+      {
+        type: 'memory', label: 'Memory / Flip Cards', title: 'Match the animal pairs',
+        desc: 'A flip card memory game. 16 face-down cards. Each flip reveals an animal. The child finds matching pairs. When a pair is matched, they board the Ark together in a small animation. Progressively harder sets: easy (lion, elephant, camel) → medium (hoopoe, ibex, gazelle) → hard (creatures that look similar). 8 pairs total.',
+        react: `// MemoryGame.jsx
+const animals = ['lion','elephant','camel','dove','horse','whale','eagle','deer'];
+const cards = [...animals, ...animals]
+  .sort(() => Math.random() - 0.5)
+  .map((animal, i) => ({ id: i, animal, flipped: false, matched: false }));
+
+const [board, setBoard] = useState(cards);
+const [selected, setSelected] = useState([]);
+
+const flipCard = (id) => {
+  // flip logic, check for match
+  // On match: trigger boarding animation (pair walks to Ark)
+  // On mismatch: flip back after 1000ms
+};`,
+        learn: 'Allah\'s mercy extended to all creatures — every animal was given protection.'
+      },
+      {
+        type: 'sort', label: 'Drag & Drop Sort', title: 'Sort animals into pairs',
+        desc: 'Animals appear one by one and must be dragged into the correct pair basket before boarding. Male animals are shown on the left dock, females on the right. The child must match them correctly. Some are easy (lion + lion), some tricky (peacock male vs female look different). Each correct pair triggers a short boarding animation.',
+        react: `// AnimalSort.jsx
+const animalPairs = [
+  { male: 'lion-m', female: 'lion-f', name: 'Lions' },
+  { male: 'peacock', female: 'peahen', name: 'Peacocks' },
+  { male: 'horse-m', female: 'mare', name: 'Horses' },
+  // ...
+];
+// Left column: male animals (draggable)
+// Right column: female animals (draggable)
+// Center: pair slots
+// Drag male to slot → drag matching female to same slot
+// Both correct → pair boards ark (CSS animation: move to ark)`,
+        learn: 'Every creature was created in pairs — this is one of the signs of Allah in creation.'
+      },
+      {
+        type: 'hidden', label: 'Hidden Object', title: 'Find the animals!',
+        desc: 'A lush illustrated landscape scene — jungle, desert, mountains, ocean. 12 animals are hidden throughout the scene. The child taps to find them all before time runs out. Each found animal boards the Ark. Great attention and observation skill builder.',
+        react: `// HiddenAnimalScene.jsx
+// Large SVG or image-map based scene
+// Animal hitboxes defined as { id, cx, cy, radius }
+// On tap: calculate distance to each hitbox
+// Within radius → found! Animate to ark position
+// Hint button: one free hint per level (animal glows briefly)
+// Timer shown as filling water meter (thematic)`,
+        learn: 'Nuh ﷺ was trusted with the care of all of creation — an enormous responsibility.'
+      },
+      {
+        type: 'action', label: 'Tap to Save', title: 'Round up the animals!',
+        desc: 'Animals wander across the screen randomly. The child taps them to send them to the Ark before they wander off screen. Must collect 20 animals in 60 seconds. Some animals move slowly (elephant), some fast (birds). Birds require two taps — one to call, one to direct. Adds excitement and physical engagement.',
+        react: `// RoundupGame.jsx
+// Each animal: { id, x, y, vx, vy, type, speed }
+// useAnimationFrame: move animals each frame
+// On animal leaving screen edge: it escapes (counter--)
+// On tap animal: trigger "boarding" state
+//   → animal moves toward ark door (animate)
+//   → on arrival: increment boarded count
+// Win: 20 boarded. Fail: 5 escape → retry`,
+        learn: 'Every animal that boarded was part of Allah\'s plan for preserving creation.'
+      }
+    ]
+  },
+  {
+    id: 8, act: 'act4', actLabel: 'ACT 4 — THE FLOOD',
+    title: 'Board the Ark!',
+    story: 'Allah tells Nuh ﷺ the time has come. The believers board. Nuh calls to his son — but his son refuses, thinking he can find safety on a mountain. The waters begin.',
+    games: [
+      {
+        type: 'runner', label: 'Side Scroller', title: 'Rush to the Ark!',
+        desc: 'An endless runner/side scroller. The character runs automatically. The sky darkens, rain begins. The child taps/holds to jump over obstacles (rocks, fences, puddles) and duck under branches. Believers who were scattered must be collected along the path. The Ark is visible in the background, getting closer. One of the most exciting levels — pure engagement.',
+        react: `// RunnerGame.jsx
+const GROUND_Y = 320;
+const [playerY, setPlayerY] = useState(GROUND_Y);
+const [isJumping, setIsJumping] = useState(false);
+const [obstacles, setObstacles] = useState([]);
+const [believers, setBelievers] = useState([]);
+const [distance, setDistance] = useState(0); // 0 → 1000 = reach ark
+
+const jump = () => {
+  if (!isJumping) {
+    setIsJumping(true);
+    // parabolic jump animation using requestAnimationFrame
+    // playerY goes up then comes down over 600ms
+  }
+};
+// Obstacles spawn at random intervals
+// Collision detection: simple bounding box
+// Believer collection: run through them → +1 count
+// Background parallax: ark gets visually closer as distance increases`,
+        learn: 'The believers trusted Nuh ﷺ and ran to safety without hesitation.'
+      },
+      {
+        type: 'choice', label: 'Story Choice', title: 'Nuh calls his son',
+        desc: 'The most emotional moment in the level — a dialogue scene. Nuh ﷺ sees his son standing apart. He calls him: "O my son, come aboard with us and do not be with the disbelievers." The son refuses. The child is asked: "How do you think Nuh ﷺ felt?" Options: heartbroken but trusting Allah / angry / gave up. After choosing, the Quran\'s actual words are shown (Surah Hud 11:42-43). A moment for real emotional learning.',
+        react: `// EmotionalChoice.jsx
+// Full-screen illustrated scene: Nuh on ark, son on hill
+// Dialogue bubbles animate in sequence
+// Choice screen: 3 emotional options
+// All choices accepted — each opens a gentle reflection
+// Then: actual Quranic ayah displayed (Arabic + translation)
+// Child taps to continue — transition to flood scene
+// No fail state. This level is purely emotional and narrative.`,
+        learn: 'Even a prophet cannot guide those who close their hearts. Hidayah (guidance) belongs to Allah alone.'
+      }
+    ]
+  },
+  {
+    id: 9, act: 'act4', actLabel: null,
+    title: 'The Great Flood',
+    story: 'Water bursts from the earth and pours from the sky. The flood covers everything. The Ark sails through the storm. The believers are safe inside.',
+    games: [
+      {
+        type: 'maze', label: 'Maze / Navigation', title: 'Navigate through the storm',
+        desc: 'The Ark must navigate through a maze of flood obstacles — floating debris, whirlpools, rocky outcrops. The child tilts/swipes to steer. Safe passages glow faintly. Wrong paths lead to dead ends. The maze becomes a metaphor: there is always a safe way through, if you trust and navigate carefully.',
+        react: `// ArkMaze.jsx
+// Top-down view of flood waters
+// Ark icon at start position
+// Maze defined as 2D grid: 0=water(path), 1=debris(wall)
+// Controls: swipe direction or on-screen arrow buttons
+// Ark moves cell by cell with animation
+// Whirlpools: animated CSS spinning circles at dead ends
+// Valid path highlighted faintly (dim glow)
+// Reach exit cell → level complete
+const MAZE = [
+  [0,1,0,0,0],
+  [0,1,0,1,0],
+  [0,0,0,1,0],
+  [1,1,0,0,0],
+  [0,0,0,1,0], // exit at [4,4]
+];`,
+        learn: 'Allah protected those who trusted Him — the Ark sailed safely through what destroyed everything else.'
+      },
+      {
+        type: 'action', label: 'Reflex / Avoid', title: 'Ride the waves!',
+        desc: 'The Ark bobs vertically on the screen. Massive waves approach from the right — the child taps to tilt the Ark up to ride over each wave. Too early or too late and the Ark rocks dangerously (health meter). Rhythm-based: waves come in patterns that get progressively larger. Lasts 60 seconds — surviving = level complete.',
+        react: `// WaveSurvivor.jsx
+const [arkAngle, setArkAngle] = useState(0);
+const [health, setHealth] = useState(3); // 3 hearts
+const [waves, setWaves] = useState([]); // spawning waves
+
+// Waves spawn every 2s with increasing speed
+// Wave: { x: 800, speed: 3, height: 'medium'|'large' }
+// On tap: arkAngle = -15° (tilt up) for 600ms, then returns
+// Collision: if wave reaches ark x-range AND ark not tilted
+//   → health-- , shake animation
+// Health = 0 → retry
+// 60 seconds survived → victory + story continues`,
+        learn: 'Through every storm, the believers held on. Faith is the steadiest anchor.'
+      }
+    ]
+  },
+  {
+    id: 10, act: 'act5', actLabel: 'ACT 5 — NEW BEGINNING',
+    title: 'The Dove & the Waiting',
+    story: 'The rain stops. Nuh ﷺ sends a raven, then a dove, to see if land has appeared. The dove returns with an olive leaf — a sign of hope.',
+    games: [
+      {
+        type: 'action', label: 'Target Game', title: 'Send the dove',
+        desc: 'The child aims and launches the dove by drawing a trajectory with their finger (like Angry Birds). The dove must land on a distant olive tree. Multiple attempts allowed. When it lands correctly, the dove returns carrying an olive leaf — a moment of joy and hope that the child earned through the mechanic.',
+        react: `// DoveLaunch.jsx
+const [angle, setAngle] = useState(45);
+const [power, setPower] = useState(50);
+const [launched, setLaunched] = useState(false);
+const [trajectory, setTrajectory] = useState([]);
+
+// Draw aim line: touch start → touch move → release
+// Calculate angle from ark position to touch point
+// On release: simulate parabolic flight path
+//   x = power * cos(angle) * t
+//   y = power * sin(angle) * t - 0.5 * gravity * t²
+// Target: olive tree at fixed position
+// Check if dove landing point within 40px of tree
+// Success → dove returns animation with leaf`,
+        learn: 'Even after the hardest storm, Allah sends signs of hope. The olive leaf is still a symbol of peace today.'
+      },
+      {
+        type: 'sequence', label: 'Sequence Game', title: 'The story so far',
+        desc: 'Ten illustrated event cards from Nuh\'s entire story are shuffled. The child arranges them in the correct order — building a complete visual timeline. This reviews everything learned. Once complete, the timeline becomes a permanent part of their "Prophet Map" in the game\'s library.',
+        react: `// TimelineReview.jsx
+const events = [
+  { id: 1, text: "Allah commands Nuh ﷺ", img: "command" },
+  { id: 2, text: "Nuh ﷺ calls his people", img: "dawah" },
+  { id: 3, text: "People mock and refuse", img: "mockery" },
+  { id: 4, text: "Allah commands: build the Ark", img: "blueprint" },
+  { id: 5, text: "Nuh ﷺ gathers materials", img: "gather" },
+  { id: 6, text: "The Ark is built", img: "ark-complete" },
+  { id: 7, text: "Animals board in pairs", img: "animals" },
+  { id: 8, text: "The flood begins", img: "flood-start" },
+  { id: 9, text: "The Ark sails safely", img: "ark-sails" },
+  { id: 10, text: "The dove returns with hope", img: "dove" }
+];
+// Horizontal scrolling timeline with drop zones
+// Drag cards from shuffled pool into numbered slots
+// All 10 correct → timeline glows, celebration`,
+        learn: 'The whole story of Nuh ﷺ is a lesson in trusting Allah through every stage — from the call to the new beginning.'
+      }
+    ]
+  },
+  {
+    id: 11, act: 'act5', actLabel: null,
+    title: 'Land! A New Beginning',
+    story: 'The Ark comes to rest on Mount Judi. Nuh ﷺ and the believers step out onto the earth — clean, fresh, full of gratitude. A new chapter of humanity begins.',
+    games: [
+      {
+        type: 'color', label: 'Coloring Game', title: 'Colour the new world',
+        desc: 'A beautiful line-art illustration of the Ark on the mountain, the animals walking out, the sun rising, and a rainbow in the sky. The child colours it using a simple palette. Their coloured version is saved and shown in their personal gallery. For younger kids — a peaceful, creative ending to a big adventure.',
+        react: `// ColoringGame.jsx
+// SVG illustration with named regions (fill-rule areas)
+// Color palette: 12 colors shown as circles
+// On tap region + selected color → fill that region
+// undo button, reset button
+// "Save" button → converts to PNG, stores in localStorage
+// Gallery view: past coloured pages collectible`,
+        learn: 'After every hardship comes ease. The new earth was a gift and a mercy from Allah.'
+      },
+      {
+        type: 'quiz', label: 'Final Quiz', title: 'What did we learn?',
+        desc: '5 final questions covering the whole story — mix of multiple choice and true/false. Each correct answer unlocks one tile on the Nuh ﷺ scholar card. Full completion (5/5) earns the Scholar\'s Seal — a gold badge on Nuh\'s portrait in the Prophet Collection, and unlocks the connecting thread to Ibrahim ﷺ World.',
+        react: `// FinalQuiz.jsx
+const questions = [
+  { type: 'mc', q: "How long did Nuh ﷺ call his people?", 
+    options: ["100 years","950 years","50 years","9 years"], answer: 1 },
+  { type: 'tf', q: "Nuh's son boarded the Ark", answer: false },
+  { type: 'mc', q: "What did the dove bring back?", 
+    options: ["A fish","A stone","An olive leaf","Nothing"], answer: 2 },
+  { type: 'tf', q: "The Ark landed on Mount Judi", answer: true },
+  { type: 'mc', q: "What lesson does Nuh's story teach most?", 
+    options: ["Be clever","Have patience and trust Allah","Build ships","Avoid water"], answer: 1 }
+];
+// After 5/5: Scholar's Seal animation
+// Unlock screen: "Ibrahim ﷺ World is now open"
+// Show connecting thread: "Nuh ﷺ and Ibrahim ﷺ were both called alone"`,
+        learn: 'Nuh ﷺ trusted Allah for 950 years without giving up. Sabr and tawakkul always lead to the best ending.'
+      }
+    ]
+  }
+];
+
+const colorMap = {
+  puzzle: 'gb-puzzle', choice: 'gb-choice', action: 'gb-action',
+  memory: 'gb-memory', build: 'gb-build', runner: 'gb-runner',
+  quiz: 'gb-quiz', hidden: 'gb-hidden', sort: 'gb-sort',
+  sequence: 'gb-sequence', maze: 'gb-maze', color: 'gb-color'
+};
+
+const actColors = { act1: 'act1', act2: 'act2', act3: 'act3', act4: 'act4', act5: 'act5' };
+
+let currentFilter = 'all';
+let actLabelShown = {};
+
+function renderLevels(filter) {
+  actLabelShown = {};
+  const container = document.getElementById('levels-container');
+  container.innerHTML = '';
+
+  levels.forEach(level => {
+    if (filter !== 'all' && level.act !== filter) return;
+
+    if (level.actLabel && !actLabelShown[level.act]) {
+      actLabelShown[level.act] = true;
+      const lbl = document.createElement('div');
+      lbl.className = 'act-label';
+      lbl.textContent = level.actLabel;
+      container.appendChild(lbl);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'level-card';
+    card.id = 'level-' + level.id;
+
+    const gamesHTML = level.games.map(g => `
+      <div class="game-block ${colorMap[g.type]}">
+        <div class="game-header">
+          <span class="game-badge">${g.label}</span>
+          <span class="game-title">${g.title}</span>
+        </div>
+        <p class="game-desc">${g.desc}</p>
+        <div class="react-box">
+          <div class="react-label">REACT IMPLEMENTATION NOTES</div>
+          <div class="react-code">${escHtml(g.react)}</div>
+        </div>
+        <div class="learn-box">
+          <span class="learn-label">LESSON</span>
+          <span class="learn-text">${g.learn}</span>
+        </div>
+      </div>
+    `).join('');
+
+    const gameSummary = level.games.map(g => `<span class="mini-pill">${g.label}</span>`).join('');
+
+    card.innerHTML = `
+      <div class="level-header" onclick="toggleCard(${level.id})">
+        <div class="lnum ${actColors[level.act]}">${level.id}</div>
+        <div class="ltitle-wrap">
+          <div class="ltitle">${level.title}</div>
+          <div class="lstory">${level.story}</div>
+          <div class="level-games-summary">${gameSummary}</div>
+        </div>
+        <div class="lchevron">›</div>
+      </div>
+      <div class="level-body">${gamesHTML}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('level-' + id);
+  card.classList.toggle('open');
+}
+
+function filterAct(act) {
+  currentFilter = act;
+  document.querySelectorAll('.act-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderLevels(act);
+}
+
+renderLevels('all');
+</script>
+</body>
+</html>

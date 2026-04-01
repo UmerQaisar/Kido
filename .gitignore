@@ -24,5 +24,5 @@ yarn-error.log*
 
 
 .claude/
-claude_docs/
 .idea/
+.vscode/
