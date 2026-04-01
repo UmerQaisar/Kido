@@ -28,43 +28,33 @@ const TOTAL_PIECES = PIECE_DATA.filter(p => !p.isDecorative).length;
 // Encouraging messages for correct placement
 const CORRECT_MESSAGES = ['Mashallah!', 'Beautiful!', 'Great job!', 'Perfect!', 'Wonderful!', 'SubhanAllah!'];
 
+// Fixed card dimensions for consistent tray appearance
+const CARD_WIDTH = 100;
+const CARD_HEIGHT = 80;
+
 // Draggable Piece Component - uses new SVG components
 function DraggablePiece({ piece, isPlaced, onInfoClick }) {
-  const { SVGComponent, name, viewBox } = piece;
+  const { SVGComponent, name } = piece;
 
   if (!SVGComponent || isPlaced) return null;
-
-  // Calculate aspect ratio for proper sizing
-  const aspectRatio = viewBox.width / viewBox.height;
-  const maxWidth = 120;
-  const maxHeight = 100;
-
-  let displayWidth, displayHeight;
-  if (aspectRatio > maxWidth / maxHeight) {
-    displayWidth = maxWidth;
-    displayHeight = maxWidth / aspectRatio;
-  } else {
-    displayHeight = maxHeight;
-    displayWidth = maxHeight * aspectRatio;
-  }
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      className="relative bg-white rounded-xl shadow-md p-2 cursor-grab active:cursor-grabbing
+      className="flex flex-col items-center bg-white rounded-xl shadow-md p-2 cursor-grab active:cursor-grabbing
                   border-2 border-transparent hover:border-islamic-gold-light transition-colors"
-      style={{ minWidth: '90px', minHeight: '75px' }}
+      style={{ width: CARD_WIDTH + 16, height: CARD_HEIGHT + 36 }}
       onClick={() => onInfoClick(piece)}
     >
       <div
         className="flex items-center justify-center"
-        style={{ width: displayWidth, height: displayHeight }}
+        style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
       >
-        <SVGComponent style={{ width: '100%', height: '100%' }} />
+        <SVGComponent style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
       </div>
-      <p className="text-xs text-center text-gray-500 mt-1 truncate" style={{ maxWidth: displayWidth }}>
+      <p className="text-xs text-center text-gray-500 mt-1 truncate w-full px-1">
         {name}
       </p>
     </motion.div>
@@ -73,7 +63,7 @@ function DraggablePiece({ piece, isPlaced, onInfoClick }) {
 
 // Distractor Piece Component
 function DistractorPieceDisplay({ distractor, isPlaced, onInfoClick }) {
-  const { SVGComponent, name, viewBox } = distractor;
+  const { SVGComponent, name } = distractor;
 
   if (!SVGComponent || isPlaced) return null;
 
@@ -82,18 +72,18 @@ function DistractorPieceDisplay({ distractor, isPlaced, onInfoClick }) {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      className="relative bg-white rounded-xl shadow-md p-2 cursor-grab active:cursor-grabbing
+      className="flex flex-col items-center bg-white rounded-xl shadow-md p-2 cursor-grab active:cursor-grabbing
                   border-2 border-transparent hover:border-amber-300 transition-colors"
-      style={{ minWidth: '90px', minHeight: '75px' }}
+      style={{ width: CARD_WIDTH + 16, height: CARD_HEIGHT + 36 }}
       onClick={() => onInfoClick(distractor)}
     >
       <div
         className="flex items-center justify-center"
-        style={{ width: viewBox.width * 0.6, height: viewBox.height * 0.6, maxWidth: 100, maxHeight: 80 }}
+        style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
       >
-        <SVGComponent style={{ width: '100%', height: '100%' }} />
+        <SVGComponent style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
       </div>
-      <p className="text-xs text-center text-gray-500 mt-1 truncate" style={{ maxWidth: 100 }}>
+      <p className="text-xs text-center text-gray-500 mt-1 truncate w-full px-1">
         {name}
       </p>
     </motion.div>
