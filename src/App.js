@@ -1,19 +1,26 @@
 import { Routes, Route } from 'react-router-dom';
 import {
+  GameModeScreen,
   HomeScreen,
   LevelSelectScreen,
   IntroScreen,
   GameplayScreen,
   CompletionScreen,
   NotebookScreen,
+  ProphetsListScreen,
+  ProphetJourneyScreen,
 } from './screens';
 
 function App() {
   return (
     <div className="App">
       <Routes>
+        {/* Game Mode Selection Screen */}
+        <Route path="/" element={<GameModeScreen />} />
+
+        {/* ==================== MOSQUE BUILDER ==================== */}
         {/* Home / Welcome Screen */}
-        <Route path="/" element={<HomeScreen />} />
+        <Route path="/home" element={<HomeScreen />} />
 
         {/* Level Select Screen */}
         <Route path="/levels" element={<LevelSelectScreen />} />
@@ -29,6 +36,16 @@ function App() {
 
         {/* Architect's Notebook */}
         <Route path="/notebook" element={<NotebookScreen />} />
+
+        {/* ==================== PROPHET STORIES ==================== */}
+        {/* Prophet Selection Screen */}
+        <Route path="/prophets" element={<ProphetsListScreen />} />
+
+        {/* Prophet Journey Map */}
+        <Route path="/prophet/:prophetId" element={<ProphetJourneyScreen />} />
+
+        {/* Level Intro (placeholder for now) */}
+        <Route path="/prophet/:prophetId/level/:levelId/intro" element={<ProphetJourneyScreen />} />
       </Routes>
     </div>
   );
