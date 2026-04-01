@@ -5,6 +5,7 @@ import { ArrowLeft, Construction } from 'lucide-react';
 import { getLevel, getGame } from '../../data/prophets';
 import { useProphetsStore } from '../../store/prophetsStore';
 import MiniGameContainer from '../../components/prophets/MiniGameContainer';
+import { QuizGame } from '../../components/prophets/games';
 
 /**
  * GameScreen
@@ -47,8 +48,8 @@ function GameNotImplemented({ gameType, title }) {
 function loadGameComponent(gameType) {
   // This will be expanded as we implement each game type
   const gameComponents = {
+    quiz: QuizGame,
     // Phase 3 implementations will go here:
-    // quiz: QuizGame,
     // choice: StoryChoiceGame,
     // sequence: SequenceGame,
     // memory: MemoryGame,
@@ -73,14 +74,11 @@ function GameScreen() {
 
   const {
     completeGame,
-    isGameCompleted,
     setCurrentGame,
-    getLevelProgress,
   } = useProphetsStore();
 
   const level = getLevel(prophetId, levelIdNum);
   const game = getGame(prophetId, levelIdNum, gameIdNum);
-  const levelProgress = getLevelProgress(prophetId, levelIdNum);
 
   // Set current game on mount
   useEffect(() => {
@@ -161,10 +159,19 @@ function GameScreen() {
       onComplete={handleGameComplete}
     >
       {GameComponent ? (
-        <GameComponent
-          config={game.gameConfig}
-          onComplete={handleGameComplete}
-        />
+        game.type === 'quiz' ? (
+          <QuizGame
+            questions={game.gameConfig.questions}
+            onComplete={handleGameComplete}
+            title={game.title}
+            passingScore={game.gameConfig.passingScore}
+          />
+        ) : (
+          <GameComponent
+            config={game.gameConfig}
+            onComplete={handleGameComplete}
+          />
+        )
       ) : (
         // Placeholder for unimplemented games
         <div className="flex-1 flex flex-col">

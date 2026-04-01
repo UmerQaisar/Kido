@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Pause, Play, X, Star, HelpCircle } from 'lucide-react';
+import { Pause, Play, X, Star, HelpCircle } from 'lucide-react';
 
 /**
  * MiniGameContainer
