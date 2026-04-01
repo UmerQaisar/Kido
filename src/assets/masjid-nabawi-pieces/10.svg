@@ -1,0 +1,32 @@
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 0 265 500" width="265" height="500">
+    <rect x="-20" y="60" width="205" height="430" fill="#78837A" />
+
+    <path d="M-50 10
+             H215
+             V35
+             Q215 60 185 60
+             H-20
+             Q-50 60 -50 35
+             Z" fill="#78837A" />
+
+    <defs>
+      <polyline id="zigzag" points="10,0 25,15 40,0 55,15 70,0 85,15 100,0 115,15 130,0 145,15 155,5"
+                fill="none"
+                stroke="white"
+                stroke-width="3"
+                stroke-linecap="round"/>
+    </defs>
+
+    <g transform="translate(0, 85)">
+      <use href="#zigzag" y="0" />
+      <use href="#zigzag" y="40" />
+      <use href="#zigzag" y="80" />
+      <use href="#zigzag" y="120" />
+      <use href="#zigzag" y="160" />
+      <use href="#zigzag" y="200" />
+      <use href="#zigzag" y="240" />
+      <use href="#zigzag" y="280" />
+      <use href="#zigzag" y="320" />
+      <use href="#zigzag" y="360" />
+    </g>
+  </svg>
