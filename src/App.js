@@ -9,6 +9,9 @@ import {
   NotebookScreen,
   ProphetsListScreen,
   ProphetJourneyScreen,
+  LevelIntroScreen,
+  LevelCompleteScreen,
+  GameScreen,
 } from './screens';
 
 function App() {
@@ -44,8 +47,14 @@ function App() {
         {/* Prophet Journey Map */}
         <Route path="/prophet/:prophetId" element={<ProphetJourneyScreen />} />
 
-        {/* Level Intro (placeholder for now) */}
-        <Route path="/prophet/:prophetId/level/:levelId/intro" element={<ProphetJourneyScreen />} />
+        {/* Level Intro Screen */}
+        <Route path="/prophet/:prophetId/level/:levelId/intro" element={<LevelIntroScreen />} />
+
+        {/* Game Screen (individual mini-game) */}
+        <Route path="/prophet/:prophetId/level/:levelId/game/:gameId" element={<GameScreen />} />
+
+        {/* Level Complete Screen */}
+        <Route path="/prophet/:prophetId/level/:levelId/complete" element={<LevelCompleteScreen />} />
       </Routes>
     </div>
   );
