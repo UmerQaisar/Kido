@@ -22,7 +22,7 @@ export const PIECE_DATA = [
   {
     id: 1,
     name: 'Dome Finial',
-    viewBox: { x: 980, y: 700, width: 150, height: 300 },
+    viewBox: { x: 970, y: 750, width: 150, height: 300 },
     fill: '#0B5E32',
     position: { x: 1046, y: 717 },
     SVGComponent: DomeFinialSVG,
@@ -35,7 +35,7 @@ export const PIECE_DATA = [
   {
     id: 2,
     name: 'Main Dome',
-    viewBox: { x: 500, y: 1000, width: 1100, height: 750 },
+    viewBox: { x: 500, y: 950, width: 1100, height: 750 },
     fill: '#086034',
     position: { x: 1007.65, y: 1005.95 },
     SVGComponent: MainDomeSVG,

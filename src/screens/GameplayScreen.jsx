@@ -264,16 +264,18 @@ function GameplayScreen() {
   const [showPieceInfo, setShowPieceInfo] = useState(null);
 
   // Configure sensors for better touch/mouse handling
+  // Touch: long press (250ms) to drag, allows quick swipes to scroll
+  // Pointer (mouse): small movement to drag
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8,
+        distance: 5,
       },
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
-        delay: 150,
-        tolerance: 8,
+        delay: 250, // Long press to pick up - allows scrolling with quick swipes
+        tolerance: 10, // Allow some finger movement during the delay
       },
     })
   );
@@ -468,7 +470,7 @@ function GameplayScreen() {
           {/* Piece tray */}
           <div className="bg-white/80 backdrop-blur-sm border-t border-gray-200 p-3 sm:p-4">
             <p className="text-center text-xs text-gray-500 mb-2">
-              Tap a piece to learn about it, or drag it to build!
+              Tap to learn, hold & drag to build!
             </p>
             <div className="overflow-x-auto pb-2">
               <div className="flex gap-3 px-2" style={{ minWidth: 'min-content' }}>
@@ -544,12 +546,12 @@ function DraggableItem({ id, children }) {
     id,
   });
 
-  const style = transform
-    ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-        zIndex: isDragging ? 100 : 1,
-      }
-    : undefined;
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    zIndex: isDragging ? 100 : 1,
+    // touch-action is set to 'none' only while dragging to allow scrolling otherwise
+    touchAction: isDragging ? 'none' : 'pan-x',
+  };
 
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
