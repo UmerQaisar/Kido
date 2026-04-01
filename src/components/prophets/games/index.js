@@ -6,6 +6,7 @@ export { default as MemoryGame } from './MemoryGame';
 export { default as HiddenObjectGame } from './HiddenObjectGame';
 export { default as SortingGame } from './SortingGame';
 export { default as TapCollectGame } from './TapCollectGame';
+export { default as RunnerGame } from './RunnerGame';
 
 // Future game components will be exported here:
 // export { default as HiddenObjectGame } from './HiddenObjectGame';
