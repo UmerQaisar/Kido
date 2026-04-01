@@ -3,6 +3,7 @@ export { default as QuizGame } from './QuizGame';
 export { default as StoryChoiceGame } from './StoryChoiceGame';
 export { default as SequenceGame } from './SequenceGame';
 export { default as MemoryGame } from './MemoryGame';
+export { default as HiddenObjectGame } from './HiddenObjectGame';
 
 // Future game components will be exported here:
 // export { default as HiddenObjectGame } from './HiddenObjectGame';
