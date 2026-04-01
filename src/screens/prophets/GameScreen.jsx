@@ -5,7 +5,7 @@ import { ArrowLeft, Construction } from 'lucide-react';
 import { getLevel, getGame } from '../../data/prophets';
 import { useProphetsStore } from '../../store/prophetsStore';
 import MiniGameContainer from '../../components/prophets/MiniGameContainer';
-import { QuizGame, StoryChoiceGame, SequenceGame, MemoryGame, HiddenObjectGame } from '../../components/prophets/games';
+import { QuizGame, StoryChoiceGame, SequenceGame, MemoryGame, HiddenObjectGame, SortingGame } from '../../components/prophets/games';
 
 /**
  * GameScreen
@@ -53,6 +53,7 @@ function loadGameComponent(gameType) {
     sequence: SequenceGame,
     memory: MemoryGame,
     hidden: HiddenObjectGame,
+    sort: SortingGame,
     // Future implementations:
     // hidden: HiddenObjectGame,
     // puzzle: SortingGame,
@@ -149,7 +150,7 @@ function GameScreen() {
   };
 
   // Games that have their own completion UI don't need MiniGameContainer's overlay
-  const hasOwnCompletionUI = ['quiz', 'choice', 'sequence', 'memory', 'hidden'].includes(game.type);
+  const hasOwnCompletionUI = ['quiz', 'choice', 'sequence', 'memory', 'hidden', 'sort'].includes(game.type);
 
   return (
     <MiniGameContainer
@@ -190,6 +191,11 @@ function GameScreen() {
           />
         ) : game.type === 'hidden' ? (
           <HiddenObjectGame
+            config={game.gameConfig}
+            onComplete={handleGameComplete}
+          />
+        ) : game.type === 'sort' ? (
+          <SortingGame
             config={game.gameConfig}
             onComplete={handleGameComplete}
           />
